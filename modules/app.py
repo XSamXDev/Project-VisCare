@@ -117,15 +117,6 @@ def main():
     try:
         print("🚀 Starting 20-20-20 Eye Care Application...")
         print("=" * 55)
-        print("📋 Features:")
-        print("   ✓ 20-minute work timer with progress tracking")
-        print("   ✓ 20-second break timer with embedded camera")
-        print("   ✓ AI Face & Eye Detection (side-by-side layout)")
-        print("   ✓ Live camera feed on left, break info on right")
-        print("   ✓ Auto pause when looking at screen")
-        print("   ✓ Cycle and session time tracking")
-        print("=" * 55)
-        print("\n▶️  Click START button to begin!\n")
         
         app = EyeCareApp()
         

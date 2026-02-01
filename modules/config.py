@@ -1,8 +1,8 @@
 """Configuration settings for the Eye Care Application"""
 
 # Timer settings (in seconds)
-WORK_DURATION = 1 * 3  # 20 minutes (demo: 3 seconds)
-BREAK_DURATION = 10    # 20 seconds
+WORK_DURATION = 20 * 60  # 20 minutes (demo: 3 seconds)
+BREAK_DURATION = 20    # 20 seconds
 
 # Detection settings
 BUFFER_SIZE = 5  # 5 frame average for stability
