@@ -3,6 +3,7 @@
 import cv2
 import time
 from PIL import Image, ImageTk
+from modules import config
 
 
 class CameraService:
@@ -19,11 +20,10 @@ class CameraService:
         
         if not self.cap.isOpened():
             return False
-        
-        # Set camera properties
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-        self.cap.set(cv2.CAP_PROP_FPS, 30)
+
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, config.CAMERA_WIDTH)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, config.CAMERA_HEIGHT)
+        self.cap.set(cv2.CAP_PROP_FPS, config.CAMERA_FPS)
         self.cap.set(cv2.CAP_PROP_AUTOFOCUS, 1)
         self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
         
@@ -43,13 +43,15 @@ class CameraService:
         ret, frame = self.cap.read()
         return ret, frame
     
-    def warmup_camera(self, frames=5):
+    def warmup_camera(self, frames=None):
         """
         Warmup camera by skipping initial frames
         
         Args:
             frames: Number of frames to skip
         """
+        if frames is None:
+            frames = config.CAMERA_WARMUP_FRAMES
         for _ in range(frames):
             self.cap.read()
             time.sleep(0.033)

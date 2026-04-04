@@ -22,17 +22,15 @@ class FrameRenderer:
         y_display = int(y * scale_y)
         w_display = int(w * scale_x)
         h_display = int(h * scale_y)
-        
-        # Draw glow effect
+
         cv2.rectangle(frame, (x_display - 2, y_display - 2),
                      (x_display + w_display + 2, y_display + h_display + 2),
                      (0, 0, 100), 2)
-        # Draw main rectangle
+
         cv2.rectangle(frame, (x_display, y_display),
                      (x_display + w_display, y_display + h_display),
                      (0, 0, 255), 3)
-        
-        # Add label
+
         label = 'FACE DETECTED!'
         (label_w, label_h), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 2)
         cv2.rectangle(frame, (x_display, y_display - 30),
@@ -55,19 +53,16 @@ class FrameRenderer:
         ey_display = int((face_y + y) * scale_y)
         ew_display = int(w * scale_x)
         eh_display = int(h * scale_y)
-        
-        # Draw eye rectangle
+
         cv2.rectangle(frame, (ex_display, ey_display),
                      (ex_display + ew_display, ey_display + eh_display),
                      (255, 200, 0), 2)
-        
-        # Draw eye center
+
         center_x = ex_display + ew_display // 2
         center_y = ey_display + eh_display // 2
         cv2.circle(frame, (center_x, center_y), 5, (0, 255, 0), -1)
         cv2.circle(frame, (center_x, center_y), 8, (0, 255, 0), 2)
-        
-        # Label
+
         cv2.putText(frame, 'EYE', (ex_display, ey_display - 5),
                    cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 200, 0), 1)
     

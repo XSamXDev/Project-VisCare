@@ -2,7 +2,6 @@
 
 import time
 import threading
-import tkinter as tk
 from modules import config
 from modules.timer import TimerService
 from modules.main_window import MainWindow
@@ -25,17 +24,7 @@ class EyeCareApp:
         
     def _on_timer_start(self):
         """Called when user clicks START"""
-        self.timer_service.start_work()
-        
-        if self.session_start is None:
-            self.session_start = time.time()
-        
-        # Start work timer thread
-        self.timer_thread = threading.Thread(target=self._work_timer_loop, daemon=True)
-        self.timer_thread.start()
-        
-        # Start UI update loop
-        self._update_ui()
+        self._start_work_cycle()
     
     def _on_timer_stop(self):
         """Called when user clicks STOP"""
@@ -49,7 +38,6 @@ class EyeCareApp:
             self.timer_service.work_timer = max(0, self.timer_service.work_duration - int(elapsed))
             
             if self.timer_service.work_timer <= 0:
-                # Work time complete
                 self.timer_service.work_timer = 0
                 self.root.after(0, self._start_break)
                 break
@@ -59,20 +47,16 @@ class EyeCareApp:
     def _update_ui(self):
         """Update UI during work phase"""
         if self.timer_service.is_running and not self.timer_service.in_break:
-            # Update timer display
             time_str = self.timer_service.get_work_time_formatted()
             self.main_window.update_timer_display(time_str)
-            
-            # Update progress
+
             progress = self.timer_service.get_progress_percentage()
             self.main_window.update_progress(progress)
-            
-            # Update session time
+
             if self.session_start:
                 session_mins = int((time.time() - self.session_start) / 60)
                 self.main_window.update_session_time(session_mins)
-            
-            # Schedule next update
+
             self.root.after(100, self._update_ui)
     
     def _start_break(self):
@@ -86,36 +70,31 @@ class EyeCareApp:
         
         self.cycles_completed += 1
         self.main_window.update_cycles(self.cycles_completed)
-        
-        # Update UI
+
         self.main_window.status_label.config(
             text="✓ Break completed! Starting next cycle...",
             fg=config.COLOR_SUCCESS
         )
-        
-        # Automatically start next cycle
+
         self.root.after(1000, self._start_next_cycle_auto)
     
     def _start_next_cycle_auto(self):
         """Automatically start the next cycle without user interaction"""
-        # Reset and start timer for next work session
-        self.timer_service.start_work()
-        
-        # Update UI
-        self.main_window.start_btn.config(state=tk.DISABLED, bg=config.COLOR_SUCCESS)
-        self.main_window.start_btn.config(fg=config.COLOR_DARK_BG)
-        self.main_window.stop_btn.config(state=tk.NORMAL, bg=config.COLOR_DANGER)
-        self.main_window.stop_btn.config(fg="white")
-        self.main_window.status_label.config(
-            text="✓ Working... Keep looking away!",
-            fg=config.COLOR_TEXT_PRIMARY
+        self.main_window.set_running_state(
+            "✓ Working... Keep looking away!",
+            config.COLOR_TEXT_PRIMARY
         )
-        
-        # Start work timer thread
+        self._start_work_cycle()
+
+    def _start_work_cycle(self):
+        """Start a work cycle and begin UI/timer loops."""
+        self.timer_service.start_work()
+
+        if self.session_start is None:
+            self.session_start = time.time()
+
         self.timer_thread = threading.Thread(target=self._work_timer_loop, daemon=True)
         self.timer_thread.start()
-        
-        # Start UI update loop
         self._update_ui()
     
     def run(self):
@@ -137,12 +116,8 @@ def main():
         print("=" * 55)
         
         app = EyeCareApp()
-        
-        # Handle window close
-        def on_window_close():
-            app.on_closing()
-        
-        app.root.protocol("WM_DELETE_WINDOW", on_window_close)
+
+        app.root.protocol("WM_DELETE_WINDOW", app.on_closing)
         app.run()
         
     except Exception as e:

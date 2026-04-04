@@ -49,7 +49,6 @@ class DetectionService:
             flags=cv2.CASCADE_SCALE_IMAGE
         )
         
-        # Combine and remove duplicates
         all_faces = list(faces1) + list(faces2)
         return self.remove_duplicate_detections(all_faces)
     
@@ -81,17 +80,14 @@ class DetectionService:
             maxSize=(int(roi_width * 0.4), int(roi_height * 0.3))
         )
         
-        # Combine eye detections
         all_eyes = list(eyes1) + list(eyes2)
         eyes = self.remove_duplicate_detections(all_eyes)
-        
-        # Filter eyes to top half of face and reasonable positions
+
         valid_eyes = []
         for (ex, ey, ew, eh) in eyes:
             if ey < roi_height * 0.6:
                 valid_eyes.append((ex, ey, ew, eh))
-        
-        # Take only top 2 eyes if more detected
+
         valid_eyes = sorted(valid_eyes, key=lambda e: e[1])[:2]
         return valid_eyes
     
@@ -122,8 +118,7 @@ class DetectionService:
             
             for kept in keep:
                 x2, y2, w2, h2 = kept
-                
-                # Calculate overlap
+
                 x_overlap = max(0, min(x1 + w1, x2 + w2) - max(x1, x2))
                 y_overlap = max(0, min(y1 + h1, y2 + h2) - max(y1, y2))
                 overlap_area = x_overlap * y_overlap

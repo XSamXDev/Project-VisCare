@@ -24,8 +24,7 @@ class CompletionWindow:
         completion.attributes('-topmost', True)
         completion.config(bg=config.COLOR_DARK_BG)
         completion.resizable(False, False)
-        
-        # Success frame
+
         success_frame = tk.Frame(completion, bg=config.COLOR_HEADER_BG, height=110)
         success_frame.pack(fill=tk.X)
         success_frame.pack_propagate(False)
@@ -38,8 +37,7 @@ class CompletionWindow:
             bg=config.COLOR_HEADER_BG
         )
         success_icon.pack(pady=20)
-        
-        # Content
+
         content = tk.Frame(completion, bg=config.COLOR_DARK_BG)
         content.pack(fill=tk.BOTH, expand=True, padx=50, pady=25)
         
@@ -78,8 +76,7 @@ class CompletionWindow:
             bg=config.COLOR_DARK_BG
         )
         info.pack(pady=18)
-        
-        # Buttons
+
         btn_frame = tk.Frame(content, bg=config.COLOR_DARK_BG)
         btn_frame.pack(pady=18)
         

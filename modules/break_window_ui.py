@@ -26,7 +26,6 @@ class BreakWindowUI:
         
     def setup(self):
         """Setup break window UI"""
-        # Left side - Camera feed
         left_frame = tk.Frame(self.window, bg=config.COLOR_DARK_BG,
                              width=self.screen_width // 2)
         left_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=20, pady=20)
@@ -40,7 +39,6 @@ class BreakWindowUI:
         )
         camera_header.pack(pady=10)
         
-        # Camera display label
         camera_card = tk.Frame(left_frame, bg=config.COLOR_CARD_ALT, relief=tk.FLAT,
                               width=660, height=500)
         camera_card.pack(pady=10, padx=20)
@@ -49,7 +47,6 @@ class BreakWindowUI:
         self.camera_label = tk.Label(camera_card, bg=config.COLOR_CARD_ALT)
         self.camera_label.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
         
-        # Detection info
         self.detection_details = tk.Label(
             left_frame,
             text="👤 Initializing detection...",
@@ -59,16 +56,13 @@ class BreakWindowUI:
         )
         self.detection_details.pack(pady=10)
         
-        # Right side - Main break info
         right_frame = tk.Frame(self.window, bg=config.COLOR_DARK_BG,
                               width=self.screen_width // 2)
         right_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=40)
         
-        # Center content vertically
         center_frame = tk.Frame(right_frame, bg=config.COLOR_DARK_BG)
         center_frame.pack(expand=True)
         
-        # Break header
         header = tk.Label(
             center_frame,
             text="🌟 BREAK TIME 🌟",
@@ -78,7 +72,6 @@ class BreakWindowUI:
         )
         header.pack(pady=20)
         
-        # Instructions
         instructions = tk.Label(
             center_frame,
             text="Look at something 20 feet (6 meters) away\nRelax your eyes and blink naturally",
@@ -89,7 +82,6 @@ class BreakWindowUI:
         )
         instructions.pack(pady=20)
         
-        # Timer display
         timer_frame = tk.Frame(center_frame, bg=config.COLOR_CARD_ALT, relief=tk.FLAT)
         timer_frame.pack(pady=30, ipady=30, ipadx=60)
         
@@ -111,7 +103,6 @@ class BreakWindowUI:
         )
         seconds_label.pack(pady=5)
         
-        # Status indicator
         status_card = tk.Frame(center_frame, bg=config.COLOR_CARD_ALT, relief=tk.FLAT)
         status_card.pack(pady=25, ipady=20, ipadx=40)
         
@@ -124,7 +115,6 @@ class BreakWindowUI:
         )
         self.break_status.pack()
         
-        # Warning text
         warning = tk.Label(
             center_frame,
             text="⚠️ Timer will PAUSE if you look at the screen",

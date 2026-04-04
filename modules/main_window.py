@@ -24,8 +24,7 @@ class MainWindow:
         
         self.on_start = on_start
         self.on_stop = on_stop
-        
-        # UI components
+
         self.timer_label = None
         self.status_label = None
         self.progress = None
@@ -39,40 +38,31 @@ class MainWindow:
     
     def _setup_ui(self):
         """Setup UI components"""
-        # Header
         UIFactory.create_header(self.root, "👁️ 20-20-20 Eye Care Assistant")
-        
-        # Content frame
+
         content_frame = tk.Frame(self.root, bg=config.COLOR_DARK_BG)
         content_frame.pack(fill=tk.BOTH, expand=True, padx=30, pady=15)
-        
-        # Timer card
+
         _, self.timer_label = UIFactory.create_timer_card(content_frame)
-        
-        # Status label
+
         self.status_label = UIFactory.create_status_label(
             content_frame,
             "⏱️ Ready to start - Click START button"
         )
-        
-        # Progress bar
+
         self.progress = UIFactory.create_progress_bar(content_frame)
-        
-        # Stats
+
         _, self.cycles_label, self.session_label = UIFactory.create_stats_frame(content_frame)
-        
-        # Control buttons
+
         _, self.start_btn, self.stop_btn = UIFactory.create_control_buttons(
             content_frame, self._on_start_clicked, self._on_stop_clicked
         )
-        
-        # Footer
+
         UIFactory.create_footer(
             self.root,
             "💡 Every 20 mins, look 20 feet away for 20 seconds"
         )
-        
-        # Prevent window closing
+
         self.root.protocol("WM_DELETE_WINDOW", self._on_closing)
     
     def _on_closing(self):
@@ -81,24 +71,34 @@ class MainWindow:
     
     def _on_start_clicked(self):
         """Handle start button click"""
-        self.start_btn.config(state=tk.DISABLED, bg=config.COLOR_SUCCESS)
-        self.start_btn.config(fg=config.COLOR_DARK_BG)
-        self.stop_btn.config(state=tk.NORMAL, bg=config.COLOR_DANGER)
-        self.stop_btn.config(fg="white")
-        self.status_label.config(text="🎯 Focus mode - Work in progress...", fg=config.COLOR_SUCCESS)
+        self.set_running_state(
+            "🎯 Focus mode - Work in progress...",
+            config.COLOR_SUCCESS
+        )
         self.session_start_time = time.time()
         self.on_start()
     
     def _on_stop_clicked(self):
         """Handle stop button click"""
-        self.start_btn.config(state=tk.NORMAL, bg=config.COLOR_SUCCESS)
-        self.start_btn.config(fg=config.COLOR_DARK_BG)
-        self.stop_btn.config(state=tk.DISABLED, bg=config.COLOR_DANGER)
-        self.stop_btn.config(fg="white")
-        self.status_label.config(text="⏸️ Timer stopped - Click START to resume", fg=config.COLOR_TEXT_PRIMARY)
+        self.set_stopped_state()
+        self.on_stop()
+
+    def set_running_state(self, status_text, status_color):
+        """Set UI to active running state."""
+        self.start_btn.config(state=tk.DISABLED, bg=config.COLOR_SUCCESS, fg=config.COLOR_DARK_BG)
+        self.stop_btn.config(state=tk.NORMAL, bg=config.COLOR_DANGER, fg="white")
+        self.status_label.config(text=status_text, fg=status_color)
+
+    def set_stopped_state(self):
+        """Set UI to stopped/idle state."""
+        self.start_btn.config(state=tk.NORMAL, bg=config.COLOR_SUCCESS, fg=config.COLOR_DARK_BG)
+        self.stop_btn.config(state=tk.DISABLED, bg=config.COLOR_DANGER, fg="white")
+        self.status_label.config(
+            text="⏸️ Timer stopped - Click START to resume",
+            fg=config.COLOR_TEXT_PRIMARY
+        )
         self.timer_label.config(text="20:00", fg=config.COLOR_SUCCESS)
         self.progress['value'] = 0
-        self.on_stop()
     
     def update_timer_display(self, time_str):
         """Update timer display"""
@@ -124,5 +124,5 @@ class MainWindow:
         """Close the window"""
         try:
             self.root.destroy()
-        except:
+        except tk.TclError:
             pass
