@@ -7,7 +7,6 @@ from modules import config
 from modules.timer import TimerService
 from modules.main_window import MainWindow
 from modules.break_manager import BreakWindowManager
-from modules.completion_window import CompletionWindow
 
 
 class EyeCareApp:
@@ -44,14 +43,18 @@ class EyeCareApp:
     
     def _work_timer_loop(self):
         """Timer loop for work phase"""
+        start_time = time.time()
         while self.timer_service.is_running and not self.timer_service.in_break:
-            if self.timer_service.work_timer > 0:
-                time.sleep(1)
-                self.timer_service.work_timer -= 1
-            else:
+            elapsed = time.time() - start_time
+            self.timer_service.work_timer = max(0, self.timer_service.work_duration - int(elapsed))
+            
+            if self.timer_service.work_timer <= 0:
                 # Work time complete
+                self.timer_service.work_timer = 0
                 self.root.after(0, self._start_break)
                 break
+            
+            time.sleep(0.1)
     
     def _update_ui(self):
         """Update UI during work phase"""
@@ -84,21 +87,36 @@ class EyeCareApp:
         self.cycles_completed += 1
         self.main_window.update_cycles(self.cycles_completed)
         
-        # Show completion window
-        CompletionWindow.show(
-            self.root,
-            self.cycles_completed,
-            self._on_timer_start,
-            lambda: None
-        )
-        
-        # Reset for next cycle
-        self.main_window.start_btn.config(state=tk.NORMAL, bg=config.COLOR_SUCCESS)
-        self.main_window.stop_btn.config(state=tk.DISABLED, bg=config.COLOR_TEXT_MUTED)
+        # Update UI
         self.main_window.status_label.config(
-            text="✓ Break completed! Click START when ready",
+            text="✓ Break completed! Starting next cycle...",
             fg=config.COLOR_SUCCESS
         )
+        
+        # Automatically start next cycle
+        self.root.after(1000, self._start_next_cycle_auto)
+    
+    def _start_next_cycle_auto(self):
+        """Automatically start the next cycle without user interaction"""
+        # Reset and start timer for next work session
+        self.timer_service.start_work()
+        
+        # Update UI
+        self.main_window.start_btn.config(state=tk.DISABLED, bg=config.COLOR_SUCCESS)
+        self.main_window.start_btn.config(fg=config.COLOR_DARK_BG)
+        self.main_window.stop_btn.config(state=tk.NORMAL, bg=config.COLOR_DANGER)
+        self.main_window.stop_btn.config(fg="white")
+        self.main_window.status_label.config(
+            text="✓ Working... Keep looking away!",
+            fg=config.COLOR_TEXT_PRIMARY
+        )
+        
+        # Start work timer thread
+        self.timer_thread = threading.Thread(target=self._work_timer_loop, daemon=True)
+        self.timer_thread.start()
+        
+        # Start UI update loop
+        self._update_ui()
     
     def run(self):
         """Start the application"""

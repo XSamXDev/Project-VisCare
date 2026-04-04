@@ -81,8 +81,10 @@ class MainWindow:
     
     def _on_start_clicked(self):
         """Handle start button click"""
-        self.start_btn.config(state=tk.DISABLED, bg=config.COLOR_TEXT_MUTED)
+        self.start_btn.config(state=tk.DISABLED, bg=config.COLOR_SUCCESS)
+        self.start_btn.config(fg=config.COLOR_DARK_BG)
         self.stop_btn.config(state=tk.NORMAL, bg=config.COLOR_DANGER)
+        self.stop_btn.config(fg="white")
         self.status_label.config(text="🎯 Focus mode - Work in progress...", fg=config.COLOR_SUCCESS)
         self.session_start_time = time.time()
         self.on_start()
@@ -90,7 +92,9 @@ class MainWindow:
     def _on_stop_clicked(self):
         """Handle stop button click"""
         self.start_btn.config(state=tk.NORMAL, bg=config.COLOR_SUCCESS)
-        self.stop_btn.config(state=tk.DISABLED, bg=config.COLOR_TEXT_MUTED)
+        self.start_btn.config(fg=config.COLOR_DARK_BG)
+        self.stop_btn.config(state=tk.DISABLED, bg=config.COLOR_DANGER)
+        self.stop_btn.config(fg="white")
         self.status_label.config(text="⏸️ Timer stopped - Click START to resume", fg=config.COLOR_TEXT_PRIMARY)
         self.timer_label.config(text="20:00", fg=config.COLOR_SUCCESS)
         self.progress['value'] = 0

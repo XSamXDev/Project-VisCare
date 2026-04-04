@@ -61,12 +61,12 @@ class UIFactory:
         style.theme_use('default')
         style.configure(
             "Custom.Horizontal.TProgressbar",
-            troughcolor=config.COLOR_CARD_BG,
-            bordercolor=config.COLOR_CARD_BG,
+            troughcolor="#2a3f5f",
+            bordercolor="#2a3f5f",
             background=config.COLOR_SUCCESS,
             lightcolor=config.COLOR_SUCCESS,
             darkcolor=config.COLOR_SUCCESS,
-            thickness=25
+            thickness=20
         )
         
         progress = ttk.Progressbar(
@@ -123,7 +123,8 @@ class UIFactory:
             activebackground="#00cc6f" if color == config.COLOR_SUCCESS else "#cc3845",
             activeforeground=config.COLOR_DARK_BG if color == config.COLOR_SUCCESS else "white",
             bd=0,
-            highlightthickness=0
+            highlightthickness=0,
+            disabledforeground=config.COLOR_DARK_BG if color == config.COLOR_SUCCESS else "white"
         )
         return button
     

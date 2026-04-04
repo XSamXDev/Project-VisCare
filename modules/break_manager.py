@@ -4,6 +4,7 @@ import tkinter as tk
 import time
 import threading
 import cv2
+import numpy as np
 from PIL import Image, ImageTk
 from modules import config
 from modules.detection import DetectionService
